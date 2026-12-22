@@ -1,0 +1,21 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+*.tfvars
+!terraform.tfvars.example
+
+# Secrets and local files
+.env
+*.pem
+.aws/
+credentials*
+*.csv
+
+# Python (used from Day 3)
+__pycache__/
+.venv/
+.pytest_cache/
