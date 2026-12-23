@@ -11,7 +11,7 @@ misconfiguration scanner, and an automated response.
 | Day | Focus | Status |
 |-----|-------|--------|
 | 1 | Account hardening, Terraform baseline, budget alert | ✅ |
-| 2 | Weak IAM setup + CloudTrail | ⬜ |
+| 2 | Weak IAM setup + CloudTrail | ✅ |
 | 3 | Attack simulations | ⬜ |
 | 4 | CloudTrail parser + Sigma rules | ⬜ |
 | 5 | Tests + GitHub Actions | ⬜ |
@@ -39,3 +39,29 @@ AWS account (Free plan), AWS CLI v2, Terraform >= 1.6, Python 3.10+, Git.
 ## Security notes
 - Terraform state and tfvars are git-ignored. No credentials are in this repo.
 - The `lab-admin` key is long-lived by design for the lab and is deleted at the end.
+
+## Lab environment (intentionally weak)
+
+> These weaknesses exist ON PURPOSE. Do not copy these policies into real systems.
+
+| Identity | Weakness | Used for |
+|----------|----------|----------|
+| `hannah-helpdesk` | `iam:CreateAccessKey` on any user | Key creation for another user |
+| `alice-dev` | `iam:AttachUserPolicy` / `iam:PassRole` on `*` | Privilege escalation |
+| `idlab-legacy-ops-role` | Trust policy allows the whole account | Suspicious role assumption |
+| `carol-analyst` | Console user without MFA (password added at attack time) | Console login without MFA |
+| `omar-ops` | `cloudtrail:*`, `s3:*`, `sts:AssumeRole` on `*` | Disable logging / expose bucket |
+| `alex-admin` | Full administrator (high-value target) | Victim account |
+| `idlab-readonly-role` | Correct, tightly scoped trust | Benign baseline |
+
+Users are created **without credentials**. Passwords and keys are created by the
+CLI only when an attack is run, and removed afterwards, so secrets never enter
+Terraform state or Git.
+
+## Logging
+
+- One multi-region CloudTrail trail, management events only (read and write)
+- Delivered to the lab S3 bucket with log file validation enabled
+- Free-tier safe: no data events, no Insights, no CloudWatch Logs, no KMS
+- Only one trail exists: additional trails would be billed
+- Raw logs are git-ignored; they contain account IDs and IP addresses
