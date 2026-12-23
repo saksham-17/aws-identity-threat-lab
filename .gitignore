@@ -19,3 +19,5 @@ credentials*
 __pycache__/
 .venv/
 .pytest_cache/
+
+*.json.gz
