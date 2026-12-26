@@ -3,10 +3,11 @@ parser.py — reads CloudTrail log files (.json.gz) and yields normalized
 event dictionaries. No judgment about good/bad happens here: this file
 only turns raw AWS JSON into a consistent shape.
 """
+
 import gzip
 import json
 from pathlib import Path
-from typing import Iterator, Dict, Any
+from typing import Any, Dict, Iterator
 
 
 def _get(d: Dict[str, Any], path: str, default=None):

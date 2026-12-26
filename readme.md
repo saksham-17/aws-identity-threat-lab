@@ -80,3 +80,21 @@ Five atomic attacks were run against the lab's weak identities, timestamped in
 Every credential created for these exercises was deleted immediately after use.
 Infrastructure drift from the public-bucket attack was detected and reverted
 with `terraform plan` / `terraform apply`, rather than manual console changes.
+
+## Detection pipeline (Day 4)
+
+`detection/` contains:
+- `parser.py` — reads CloudTrail `.json.gz` files into normalized events
+- `enrich.py` — adds analyst context (key type, known weak identities, cross-identity targets, etc.)
+- `severity.py` — transparent, rule-based Low/Medium/High/Critical scoring
+- `sigma_rules/` — six Sigma YAML rules, one per attack, each tagged with its
+  MITRE ATT&CK tactic and technique
+- `sigma_matcher.py` — a small matcher supporting a useful subset of Sigma syntax
+- `run_detections.py` — runs the full pipeline end to end
+
+Run it:
+```
+cd detection
+source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
+python run_detections.py
+```

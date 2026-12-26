@@ -3,7 +3,8 @@ severity.py — turns an enriched event into a numeric score and a
 Low/Medium/High/Critical bucket. Transparent and rule-based, on purpose:
 every point is explainable in one sentence.
 """
-from typing import Dict, Any
+
+from typing import Any, Dict
 
 READ_ONLY_SAFE = True  # a read_only event never scores above baseline
 
@@ -32,7 +33,12 @@ def score_event(event: Dict[str, Any]) -> int:
     if event.get("event_name") in ("StopLogging",):
         points += 4
 
-    if event.get("event_name") in ("PutPublicAccessBlock", "PutBucketPolicy", "PutBucketAcl", "DeleteBucketPolicy"):
+    if event.get("event_name") in (
+        "PutPublicAccessBlock",
+        "PutBucketPolicy",
+        "PutBucketAcl",
+        "DeleteBucketPolicy",
+    ):
         points += 4
 
     if not event.get("call_succeeded"):

@@ -5,9 +5,11 @@ condition string combining named blocks with 'and'/'or'/'not'.
 This is NOT a full Sigma engine, but the .yml files it reads are
 still standard Sigma and would work with a real Sigma backend too.
 """
-import yaml
+
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
+import yaml
 
 
 def load_rule(path: Path) -> Dict[str, Any]:
@@ -42,7 +44,6 @@ def event_matches_rule(event: Dict[str, Any], rule: Dict[str, Any]) -> bool:
 
     # Evaluate the condition string safely using only True/False values,
     # never eval()-ing anything derived from the event itself.
-    safe_namespace = {**block_results, "and": "and", "or": "or", "not": "not"}
     try:
         return eval(condition_str, {"__builtins__": {}}, block_results)
     except NameError as exc:

@@ -3,7 +3,8 @@ enrich.py — adds analyst-useful derived context to a normalized event.
 Pure function: dict in, dict out. No I/O, no AWS calls, no judgment
 about severity (that's severity.py).
 """
-from typing import Dict, Any
+
+from typing import Any, Dict
 
 WEAK_IDENTITIES = {
     "hannah-helpdesk",
@@ -35,8 +36,10 @@ def enrich(event: Dict[str, Any]) -> Dict[str, Any]:
 
     access_key_id = event.get("access_key_id") or ""
     enriched["key_type"] = (
-        "temporary" if access_key_id.startswith("ASIA")
-        else "long_term" if access_key_id.startswith("AKIA")
+        "temporary"
+        if access_key_id.startswith("ASIA")
+        else "long_term"
+        if access_key_id.startswith("AKIA")
         else "none"
     )
 
@@ -44,19 +47,15 @@ def enrich(event: Dict[str, Any]) -> Dict[str, Any]:
     enriched["actor_name"] = actor_name
     enriched["is_known_weak_identity"] = actor_name in WEAK_IDENTITIES
 
-    user_agent = (event.get("user_agent") or "")
+    user_agent = event.get("user_agent") or ""
     enriched["is_terraform_actor"] = "terraform" in user_agent.lower()
     enriched["is_console_event"] = event.get("event_name") == "ConsoleLogin"
 
     policy_arn = str(event.get("request_parameters", {}).get("policyArn", ""))
-    enriched["is_admin_policy_target"] = any(
-        s in policy_arn for s in POWERFUL_POLICY_SUBSTRINGS
-    )
+    enriched["is_admin_policy_target"] = any(s in policy_arn for s in POWERFUL_POLICY_SUBSTRINGS)
 
     role_arn = str(event.get("request_parameters", {}).get("roleArn", ""))
-    enriched["is_over_trusted_role"] = any(
-        s in role_arn for s in OVER_TRUSTED_ROLE_SUBSTRINGS
-    )
+    enriched["is_over_trusted_role"] = any(s in role_arn for s in OVER_TRUSTED_ROLE_SUBSTRINGS)
 
     # Attack 1 discriminator: who performed the call vs. who the key is FOR
     target_user = event.get("request_parameters", {}).get("userName")
