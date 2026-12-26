@@ -1,0 +1,25 @@
+title: Successful Console Login Without MFA
+id: d7c6e118-50ba-4ab7-9eee-00dd163bd8db
+status: experimental
+description: >
+  Detects a successful AWS Management Console sign-in where no
+  multi-factor authentication challenge occurred, indicating the
+  account is protected by password alone.
+author: Saksham Bhattarai
+date: 2026/12/24
+tags:
+  - attack.initial_access
+  - attack.persistence
+  - attack.t1078.004
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    event_name: ConsoleLogin
+    mfa_used: "No"
+  condition: selection
+falsepositives:
+  - Identities that are intentionally excluded from MFA enforcement for
+    a documented, time-boxed reason (should be rare and tracked).
+level: critical

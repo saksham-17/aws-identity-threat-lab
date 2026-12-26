@@ -1,0 +1,26 @@
+title: IAM Access Key Created For Another User
+id: 0a985627-85a1-4c34-80e2-b94072f83b14
+status: experimental
+description: >
+  Detects an IAM principal successfully creating an access key for a
+  DIFFERENT IAM user than themselves. Can indicate credential-based
+  persistence or privilege escalation by a compromised low-privilege
+  identity.
+author: Saksham Bhattarai
+date: 2026/12/24
+tags:
+  - attack.persistence
+  - attack.t1098.001
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    event_name: CreateAccessKey
+    call_succeeded: true
+    cross_identity_target: true
+  condition: selection
+falsepositives:
+  - A helpdesk or admin workflow intentionally creates a key on behalf
+    of another user as part of an approved, documented process.
+level: high

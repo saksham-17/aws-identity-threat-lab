@@ -1,0 +1,24 @@
+title: CloudTrail Logging Stopped
+id: 9406086a-8024-4be5-9d4b-c009bedf78b7
+status: experimental
+description: >
+  Detects a successful cloudtrail:StopLogging call, which disables
+  future event recording and can be used to mask follow-on malicious
+  activity.
+author: Saksham Bhattarai
+date: 2026/12/24
+tags:
+  - attack.defense_evasion
+  - attack.t1562.008
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    event_name: StopLogging
+    call_succeeded: true
+  condition: selection
+falsepositives:
+  - A planned, documented maintenance window where logging is
+    intentionally paused and promptly restarted.
+level: critical

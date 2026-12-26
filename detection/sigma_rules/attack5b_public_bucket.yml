@@ -1,0 +1,36 @@
+title: S3 Bucket Public Access Protections Weakened
+id: c6b1a050-f399-401a-a252-5a59b5ad1d17
+status: experimental
+description: >
+  Detects an S3 bucket's public access block settings being disabled,
+  or its bucket policy/ACL being modified, which can expose bucket
+  contents to the public internet. Mapped under Defense Evasion as the
+  removal of a protective control, rather than under Exfiltration,
+  since the event itself only shows the control being weakened, not
+  that data was taken.
+author: Saksham Bhattarai
+date: 2026/12/24
+tags:
+  - attack.defense_evasion
+  - attack.t1562
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection_block:
+    event_name: PutPublicAccessBlock
+    call_succeeded: true
+  selection_policy:
+    event_name:
+      - PutBucketPolicy
+      - PutBucketAcl
+      - DeleteBucketPolicy
+    call_succeeded: true
+  filter_terraform:
+    is_terraform_actor: true
+  condition: (selection_block or selection_policy) and not filter_terraform
+falsepositives:
+  - An authorized change to intentionally host public, non-sensitive
+    content (e.g., a static website bucket), made via the normal
+    Terraform-managed process.
+level: high

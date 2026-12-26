@@ -21,3 +21,5 @@ __pycache__/
 .pytest_cache/
 
 *.json.gz
+detection/.venv/
+detection/sample_logs/raw/

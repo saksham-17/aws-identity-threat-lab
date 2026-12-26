@@ -65,3 +65,18 @@ Terraform state or Git.
 - Free-tier safe: no data events, no Insights, no CloudWatch Logs, no KMS
 - Only one trail exists: additional trails would be billed
 - Raw logs are git-ignored; they contain account IDs and IP addresses
+
+## Attack simulations (Day 3)
+
+Five atomic attacks were run against the lab's weak identities, timestamped in
+`docs/attack-log.md`, to produce the evidence used for detection development:
+
+1. Access key created for another user (helpdesk → admin-group user)
+2. Privilege escalation via self-granted `AdministratorAccess`
+3. Suspicious role assumption through an over-trusted IAM role
+4. Console login with no MFA configured
+5. CloudTrail logging disabled, and the lab bucket made briefly public
+
+Every credential created for these exercises was deleted immediately after use.
+Infrastructure drift from the public-bucket attack was detected and reverted
+with `terraform plan` / `terraform apply`, rather than manual console changes.
